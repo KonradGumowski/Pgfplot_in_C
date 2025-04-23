@@ -1,0 +1,12 @@
+{
+    "files.associations": {
+        "*.sqlbook": "sql",
+        "*.ndjson": "jsonl",
+        "*.dbclient-js": "javascript",
+        "pgfplotinc.h": "c",
+        "stdio.h": "c",
+        "initializer_list": "c",
+        "xstring": "c",
+        "xutility": "c"
+    }
+}

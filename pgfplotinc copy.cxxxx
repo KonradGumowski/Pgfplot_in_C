@@ -1,0 +1,98 @@
+#include<stdio.h>
+#include<string.h>
+#include"pgfplotinc.h"
+
+void pgf_init(p_proj_t* proj){
+    proj->plik=fopen(proj->nazwa, "w");
+    p_blok_t blok= {
+        13, {
+            "\\documentclass[12pt,twoside,a4paper,fleqn]{report}",
+            "\\usepackage[utf8]{inputenc}",
+            "\\usepackage{amsmath}",
+            "\\usepackage{amsfonts}",
+            "\\usepackage{amssymb}",
+            "\\usepackage{graphicx}",
+            "\\usepackage{adjustbox}",
+            "\\usepackage{polski}",
+            "\\usepackage{color}",
+            "\\usepackage{tikz}",
+            "\\usepackage{pgfplots}",
+            "\\pgfplotsset{compat=1.18}",
+            "\\begin{document}"
+        }
+    };
+    proj->wstep =blok;
+    for (int i = 0; i < proj->wstep.n; i++)
+        fprintf(proj->plik,"%s\n", proj->wstep.tab[i]);
+}
+void pgf_close(p_proj_t* proj){
+    p_blok_t blok= {
+        1, {
+            "\\end{document}"
+        }        
+    };
+    proj->zakonczenie = blok;
+    for (int i = 0; i < proj->zakonczenie.n; i++)
+        fprintf(proj->plik,"%s\n", proj->zakonczenie.tab[i]);
+    fclose(proj->plik);
+}
+
+void pgf_plot(p_proj_t* proj, const int* x, const int* y, const int n){
+    p_proj_t wykres;
+    wykres.nazwa="wykres.tex";
+    wykres.plik=fopen(wykres.nazwa, "w");
+    p_blok_t blok= {
+        1, {
+            "\\input{wykres.tex}"
+        }        
+    };
+    proj->cialo = blok;
+    p_blok_t blok1={10,{
+            "\\begin{figure}",
+            "\\centering",
+            "\\begin{tikzpicture}",
+            "\\begin{axis}[",
+            "    width=0.8\\textwidth,",
+            "    scale only axis,",
+            "    xlabel={Wartość y},",
+            "    ylabel={Pozycja x},",
+            "    grid",
+            "]"
+        }
+    };
+    wykres.wstep =blok1;
+
+    char temp1[200]= "\\addplot coordinates { (";
+    for(int i =0; i<n; i++){
+        sprintf(temp1,"%s(%d,%d)",temp1, x[i],y[i]);
+    }
+    strcat(temp1, "};");
+                                        
+    p_blok_t blok2={2,{
+        ///////////////////////////////////////////////////////////////////////
+            temp1,
+            "\\addlegendentry{Seria 1}"
+        //////////////////////$Re=1.4\\cdot 10^5$, $T_u=3.6\\\%$///////////////////////////////////
+        }
+    };
+    wykres.cialo=blok2;
+    p_blok_t blok3={5,{
+            "\\end{axis}",
+            "\\end{tikzpicture}",
+            "\\caption{Wykres 1.}",
+            "\\label{fig:wykres1}",
+            "\\end{figure}"
+        }
+    };
+    wykres.zakonczenie =blok3;
+
+    for (int i = 0; i < wykres.wstep.n; i++)
+    fprintf(wykres.plik,"%s\n", wykres.wstep.tab[i]);
+    for (int i = 0; i < wykres.cialo.n; i++)
+    fprintf(wykres.plik,"%s\n", wykres.cialo.tab[i]);
+    for (int i = 0; i < wykres.zakonczenie.n; i++)
+    fprintf(wykres.plik,"%s\n", wykres.zakonczenie.tab[i]);
+    for (int i = 0; i < proj->cialo.n; i++)
+    fprintf(proj->plik,"%s\n", proj->cialo.tab[i]);
+fclose(wykres.plik);
+}
